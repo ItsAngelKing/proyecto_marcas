@@ -12,19 +12,24 @@ function desplazarSuavemente(destino) {
     detenerDesplazamiento();
 
     const inicio = window.scrollY;
-    const distancia = destino - inicio;
-    const duracion = Math.min(1000, Math.max(550, Math.abs(distancia) * 0.45));
+    const recorridoTotal = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const posicionDestino = Math.min(Math.max(destino, 0), recorridoTotal);
+    const distancia = posicionDestino - inicio;
+    const duracion = Math.max(350, Math.abs(distancia) / recorridoTotal * 5000);
+    const maximoPorCuadro = 16;
     const tiempoInicio = performance.now();
+    let posicionActual = inicio;
 
     function animar(tiempoActual) {
         const progreso = Math.min((tiempoActual - tiempoInicio) / duracion, 1);
-        const suavizado = progreso < 0.5
-            ? 4 * progreso ** 3
-            : 1 - ((-2 * progreso + 2) ** 3) / 2;
+        const progresoSuave = progreso ** 3 * (progreso * (progreso * 6 - 15) + 10);
+        const posicionDeseada = inicio + distancia * progresoSuave;
+        const diferencia = posicionDeseada - posicionActual;
+        posicionActual += Math.sign(diferencia) * Math.min(Math.abs(diferencia), maximoPorCuadro);
 
-        window.scrollTo(0, inicio + distancia * suavizado);
+        window.scrollTo(0, posicionActual);
 
-        if (progreso < 1) {
+        if (progreso < 1 || Math.abs(posicionDestino - posicionActual) > 0.5) {
             animacionDesplazamiento = requestAnimationFrame(animar);
         } else {
             animacionDesplazamiento = 0;
