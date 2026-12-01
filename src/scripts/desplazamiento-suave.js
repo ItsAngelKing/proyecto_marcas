@@ -1,10 +1,10 @@
 const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
-let animacionDesplazamiento = 0;
+let cuadroDesplazamiento = 0;
 
 function detenerDesplazamiento() {
-    if (animacionDesplazamiento) {
-        cancelAnimationFrame(animacionDesplazamiento);
-        animacionDesplazamiento = 0;
+    if (cuadroDesplazamiento) {
+        cancelAnimationFrame(cuadroDesplazamiento);
+        cuadroDesplazamiento = 0;
     }
 }
 
@@ -13,8 +13,8 @@ function desplazarSuavemente(destino) {
 
     const inicio = window.scrollY;
     const recorridoTotal = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const posicionDestino = Math.min(Math.max(destino, 0), recorridoTotal);
-    const distancia = posicionDestino - inicio;
+    const destinoLimitado = Math.min(Math.max(destino, 0), recorridoTotal);
+    const distancia = destinoLimitado - inicio;
     const duracion = Math.max(350, Math.abs(distancia) / recorridoTotal * 5000);
     const maximoPorCuadro = 16;
     const tiempoInicio = performance.now();
@@ -29,14 +29,14 @@ function desplazarSuavemente(destino) {
 
         window.scrollTo(0, posicionActual);
 
-        if (progreso < 1 || Math.abs(posicionDestino - posicionActual) > 0.5) {
-            animacionDesplazamiento = requestAnimationFrame(animar);
+        if (progreso < 1 || Math.abs(destinoLimitado - posicionActual) > 0.5) {
+            cuadroDesplazamiento = requestAnimationFrame(animar);
         } else {
-            animacionDesplazamiento = 0;
+            cuadroDesplazamiento = 0;
         }
     }
 
-    animacionDesplazamiento = requestAnimationFrame(animar);
+    cuadroDesplazamiento = requestAnimationFrame(animar);
 }
 
 document.addEventListener("click", (evento) => {
